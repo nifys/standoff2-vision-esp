@@ -13,6 +13,7 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private static final int REQ_PROJ = 1001;
     private static final int REQ_OVERLAY = 1002;
+    private static final String TARGET_PKG = "com.axlebolt.standoff2";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,12 +52,21 @@ public class MainActivity extends Activity {
             i.putExtra("data", data);
             startForegroundService(i);
 
-            Intent launch = getPackageManager().getLaunchIntentForPackage("com.axlebolt.standoff2");
+            Intent launch = getPackageManager().getLaunchIntentForPackage(TARGET_PKG);
             if (launch != null) {
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(launch);
             } else {
-                toast("Standoff 2 не установлен");
+                // Фолбэк: запуск по action MAIN для этого пакета
+                launch = new Intent(Intent.ACTION_MAIN);
+                launch.addCategory(Intent.CATEGORY_LAUNCHER);
+                launch.setPackage(TARGET_PKG);
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(launch);
+                } catch (Exception e) {
+                    toast("Не удалось запустить " + TARGET_PKG);
+                }
             }
             finish();
         }
