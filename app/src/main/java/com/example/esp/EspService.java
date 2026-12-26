@@ -95,14 +95,17 @@ public class EspService extends Service {
 
     private Bitmap toBitmap(Image img) {
         Image.Plane plane = img.getPlanes()[0];
-        int w = img.getWidth(), h = img.getHeight();
+        int w = img.getWidth();
+        int h = img.getHeight();
         int pixelStride = plane.getPixelStride();
-        int rowStride = plane.getRowStride();
-        int rowPadding = rowStride - pixelStride * w;
+        int rowStride   = plane.getRowStride();
+        int rowPadding  = rowStride - pixelStride * w;
 
-        Bitmap bmp = Bitmap.createBitmap(w + rowPadding / pixelStride, h, Bitmap.Config.ARGB_8888);
-        bmp.copyPixelsFromBuffer(plane.getBuffer());
-        return Bitmap.createBitmap(bmp, 0, 0, w, h);
+        Bitmap bmpWithPad = Bitmap.createBitmap(
+                w + rowPadding / pixelStride, h, Bitmap.Config.ARGB_8888);
+        bmpWithPad.copyPixelsFromBuffer(plane.getBuffer());
+
+        return Bitmap.createBitmap(bmpWithPad, 0, 0, w, h);
     }
 
     private Notification buildNotification() {
